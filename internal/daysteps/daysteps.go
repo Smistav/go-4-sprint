@@ -1,6 +1,7 @@
 package daysteps
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"strconv"
@@ -24,21 +25,21 @@ const (
 func parsePackage(data string) (int, time.Duration, error) {
 	sliceParse := strings.Split(data, ",")
 	if len(sliceParse) != 2 {
-		return 0, 0, fmt.Errorf("некорректный формат входных данных")
+		return 0, 0, errors.New("invalid input format")
 	}
 	steps, err := strconv.Atoi(sliceParse[0])
 	if err != nil {
-		return 0, 0, fmt.Errorf("некорректный формат количества шагов")
+		return 0, 0, err
 	}
 	if steps <= 0 {
-		return 0, 0, fmt.Errorf("количество шагов меньше или равно 0")
+		return 0, 0, errors.New("step count must be positive")
 	}
 	walkDuration, err := time.ParseDuration(sliceParse[1])
 	if err != nil {
-		return 0, 0, fmt.Errorf("некорректный формат продолжительности прогулки")
+		return 0, 0, err
 	}
 	if walkDuration <= 0 {
-		return 0, 0, fmt.Errorf("продолжительность прогулки меньше или равна 0")
+		return 0, 0, errors.New("walk duration must be positive")
 	}
 	return steps, walkDuration, nil
 }
@@ -60,7 +61,7 @@ func DayActionInfo(data string, weight, height float64) string {
 		log.Println(err)
 		return ""
 	}
-	distance := float64(steps) * stepLength / float64(mInKm)
+	distance := float64(steps) * stepLength / mInKm
 	walkingSpentCalories, err := spentcalories.WalkingSpentCalories(steps, weight, height, duration)
 	if err != nil {
 		log.Println(err)
